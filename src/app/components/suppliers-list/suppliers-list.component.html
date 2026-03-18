@@ -1,0 +1,99 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>⚡ Supplier Management System</h1>
+    <p class="subtitle">View and manage all your suppliers in one place</p>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-container">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="filterSuppliers()"
+        placeholder="Search by supplier name, contact person, or location..."
+        class="search-input">
+      <button *ngIf="searchTerm" class="clear-btn" (click)="clearSearch()">✕</button>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading suppliers...</p>
+  </div>
+
+  <!-- Suppliers Table -->
+  <div *ngIf="!loading" class="table-container">
+    <table class="supplier-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Supplier Name</th>
+          <th>Contact Person</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let supplier of filteredSuppliers" [class.inactive]="!supplier.isActive">
+          <td><span class="id-badge">#{{ supplier.id }}</span></td>
+          <td>
+            <div class="supplier-info">
+              <strong>{{ supplier.supplierName }}</strong>
+              <span *ngIf="supplier.rating" class="rating">★ {{ supplier.rating }}</span>
+            </div>
+          </td>
+          <td>{{ supplier.contactPerson }}</td>
+          <td>{{ supplier.location }}</td>
+          <td>
+            <span class="status-badge" [class.active]="supplier.isActive" [class.inactive]="!supplier.isActive">
+              {{ supplier.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <button class="view-btn" (click)="viewSupplierDetails(supplier.id)">
+              <span class="btn-icon">👁️</span> View Details
+            </button>
+          </td>
+        </tr>
+        
+        <!-- No results message -->
+        <tr *ngIf="filteredSuppliers.length === 0">
+          <td colspan="6" class="no-results">
+            <div class="no-results-content">
+              <span class="no-results-icon">🔍</span>
+              <p>No suppliers found matching "{{ searchTerm }}"</p>
+              <button class="clear-search-btn" (click)="clearSearch()">Clear Search</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Summary Footer -->
+  <div class="summary-footer" *ngIf="!loading">
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-label">Total Suppliers</span>
+        <span class="stat-value">{{ suppliers.length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Active</span>
+        <span class="stat-value active">{{ suppliers.filter(s => s.isActive).length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Inactive</span>
+        <span class="stat-value inactive">{{ suppliers.filter(s => !s.isActive).length }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Showing</span>
+        <span class="stat-value">{{ filteredSuppliers.length }}</span>
+      </div>
+    </div>
+  </div>
+</div>
